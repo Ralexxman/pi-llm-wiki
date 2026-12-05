@@ -67,10 +67,9 @@ jobs:
           echo "$CHANGELOG" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
 
-      - name: Publish to npm
-        run: pnpm publish --provenance --access public --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # Fork: no npm publish. Attach the built tarball (with dist/) to the GitHub release instead.
+      - name: Pack tarball
+        run: pnpm pack
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
@@ -83,7 +82,7 @@ jobs:
 
             ### Install
             \`\`\`bash
-            pi install npm:@zosmaai/pi-llm-wiki@${{ steps.version.outputs.VERSION }}
+            pi install git:github.com/Ralexxman/pi-llm-wiki@v${{ steps.version.outputs.VERSION }}
             \`\`\`
 
             ### What's Included
@@ -92,3 +91,4 @@ jobs:
             - **Prompt Templates**: 8 slash commands (/wiki:init, :ingest, :query, :lint, :discover, :run, :status, :digest)
             - **Templates**: INDEX.md, LOG.md, DASHBOARD.md, config.yaml, 5 page templates
           generate_release_notes: false
+          files: "*.tgz"
