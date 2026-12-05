@@ -1205,6 +1205,9 @@ describe("wiki recall", () => {
         3 + DEFAULT_SEMANTIC_WEIGHT * SEMANTIC_SCALE * 0.5,
         10,
       );
+      // A configured scale replaces SEMANTIC_SCALE.
+      expect(fuseScores(5, 1, 0.5, 300)).toBeCloseTo(155, 10);
+      expect(fuseScores(5, -1, 1, 300)).toBe(5);
     });
 
     it("surfaces a page pure lexical misses (paraphrase recall)", () => {
