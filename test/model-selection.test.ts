@@ -1,4 +1,5 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { formatActiveModelLabel } from "../extensions/llm-wiki/lib/model-command.js";
@@ -128,7 +129,30 @@ describe("persistTaskModel", () => {
     // And the loaded config still reflects everything.
     const cfg = loadTaskConfig(tmpDir);
     expect(cfg.semanticWeight).toBe(0.7);
+    expect(cfg.semanticScale).toBeUndefined();
     expect(cfg.taskModel).toEqual({ provider: "anthropic", id: "claude-haiku" });
+  });
+});
+
+describe("semanticScale config", () => {
+  it("loads a non-negative finite scale and ignores invalid values", () => {
+    const dir = mkdtempSync(join(tmpdir(), "llm-wiki-scale-"));
+    try {
+      mkdirSync(join(dir, ".pi"), { recursive: true });
+      const write = (v: unknown) =>
+        writeFileSync(
+          join(dir, ".pi", "settings.json"),
+          JSON.stringify({ "llm-wiki": { semanticScale: v } }),
+        );
+      write(300);
+      expect(loadTaskConfig(dir).semanticScale).toBe(300);
+      write(-1);
+      expect(loadTaskConfig(dir).semanticScale).toBeUndefined();
+      write("300");
+      expect(loadTaskConfig(dir).semanticScale).toBeUndefined();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

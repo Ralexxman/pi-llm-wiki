@@ -76,6 +76,13 @@ export interface TaskConfig {
   semanticWeight?: number;
 
   /**
+   * Lexical points a perfect (cosine = 1) semantic match is worth at weight 1.
+   * Default 12 (SEMANTIC_SCALE). Raise it when lexical scores dwarf the semantic
+   * boost, e.g. paraphrased or non-English queries.
+   */
+  semanticScale?: number;
+
+  /**
    * Two-stage recall gate (issue #68). When the vault's registered page count
    * is STRICTLY GREATER THAN this threshold, recall switches to "links-first"
    * mode: it returns a ranked list of links (id, title, type, score, 1-line
@@ -298,6 +305,11 @@ function readNamespacedConfig(path: string): Partial<TaskConfig> {
     const weight = section.semanticWeight;
     if (typeof weight === "number" && Number.isFinite(weight)) {
       out.semanticWeight = Math.min(1, Math.max(0, weight));
+    }
+
+    const scale = section.semanticScale;
+    if (typeof scale === "number" && Number.isFinite(scale) && scale >= 0) {
+      out.semanticScale = scale;
     }
 
     const threshold = section.recallLinksThreshold;
@@ -537,6 +549,7 @@ const KNOWN_KEYS = [
   "taskModelApiKey",
   "taskModelApiKeyEnv",
   "semanticWeight",
+  "semanticScale",
   "recallLinksThreshold",
   "recallSkillInlineMax",
   "notices",

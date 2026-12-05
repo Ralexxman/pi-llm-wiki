@@ -68,6 +68,8 @@ export interface SemanticContext {
   queryVector: number[];
   /** Blend weight for the semantic signal (0 = lexical only, 1 = max boost). */
   weight: number;
+  /** Lexical points a cosine of 1 is worth at weight 1; defaults to SEMANTIC_SCALE. */
+  scale?: number;
 }
 
 /** Default blend weight when none is configured. */
@@ -95,8 +97,13 @@ export const SEMANTIC_MIN_COSINE = 0.2;
  * semantic signal (cosine ≤ 0) this is the identity on the lexical score, so
  * the pure-lexical path is preserved exactly.
  */
-export function fuseScores(lexical: number, cosine: number, weight: number): number {
-  return lexical + weight * SEMANTIC_SCALE * Math.max(cosine, 0);
+export function fuseScores(
+  lexical: number,
+  cosine: number,
+  weight: number,
+  scale: number = SEMANTIC_SCALE,
+): number {
+  return lexical + weight * scale * Math.max(cosine, 0);
 }
 
 /**
@@ -602,7 +609,7 @@ export function searchWiki(
   // semantic context every boost is 0, leaving the lexical ranking untouched.
   if (semantic) {
     for (const item of scored) {
-      item.score = fuseScores(item.score, item.semCos, semantic.weight);
+      item.score = fuseScores(item.score, item.semCos, semantic.weight, semantic.scale);
     }
   }
 
@@ -773,7 +780,7 @@ export async function searchWikiHybrid(
     const queryVector = await embedQuery(embedder, query);
     if (queryVector) {
       const weight = opts.config?.semanticWeight ?? DEFAULT_SEMANTIC_WEIGHT;
-      semantic = { queryVector, weight };
+      semantic = { queryVector, weight, scale: opts.config?.semanticScale };
     }
   } catch {
     // Network/embedding failure must never break recall — fall back to lexical.
