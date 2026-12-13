@@ -221,3 +221,19 @@ it("lets an MCP-only client create a vault at the configured root (issue #130)",
     if (!child.killed) child.kill();
   }
 }, 30_000);
+
+it("loads the MCP operations without the pi-coding-agent and pi-ai packages", () => {
+  // These graphs took ~2.5 s and ~1.6 s to load and timed the server out of Claude Code's connect window.
+  const script = `
+    import { registerHooks } from "node:module";
+    const loaded = [];
+    registerHooks({ resolve(specifier, context, next) { const r = next(specifier, context); loaded.push(r.url); return r; } });
+    await import("./dist/mcp/operations.js");
+    console.log(JSON.stringify(loaded.filter((url) => /pi-coding-agent|pi-ai/.test(url))));
+  `;
+  const out = execFileSync(process.execPath, ["--input-type=module", "-e", script], {
+    cwd: rootDir,
+    encoding: "utf8",
+  });
+  expect(JSON.parse(out)).toEqual([]);
+});
