@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { type ExtensionAPI, getAgentDir } from "@earendil-works/pi-coding-agent";
 import { bootstrapVault } from "./lib/bootstrap.js";
 import { installGuardrails } from "./lib/guardrails.js";
+import { setAgentDirResolver } from "./lib/host.js";
 import { scheduleReindex } from "./lib/indexing.js";
 import {
   appendWikiStatus,
@@ -88,6 +89,8 @@ export function registerWikiExtension(
   pi: ExtensionAPI,
   registerUiCommands: (pi: ExtensionAPI, runtime: Runtime) => void,
 ): void {
+  setAgentDirResolver(getAgentDir);
+
   // Background-task lane (issues #64, #65): shared runtime for off-thread LLM
   // work. Created first so tools (e.g. wiki_ingest) can dispatch to it.
   const runtime = registerBackgroundRuntime(pi);
