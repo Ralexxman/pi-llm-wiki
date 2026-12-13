@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
-import { getAgentDir } from "@earendil-works/pi-coding-agent";
 
 /**
  * Host adapter for the two coding agents that can load this extension:
@@ -29,6 +29,21 @@ import { getAgentDir } from "@earendil-works/pi-coding-agent";
  */
 
 export type HostKind = "pi" | "omp";
+
+// A static import of @earendil-works/pi-coding-agent costs ~2.5 s of module loading, which pushed the
+// MCP server past Claude Code's 30 s connect timeout under load. The pi/omp extension entry injects
+// the host's own resolver (omp maps it to ~/.omp/agent); the standalone MCP server uses pi's default.
+let getAgentDir = (): string => {
+  const dir = process.env.PI_CODING_AGENT_DIR;
+  if (!dir) return join(homedir(), ".pi", "agent");
+  if (dir === "~") return homedir();
+  return dir.startsWith("~/") || dir.startsWith("~\\") ? join(homedir(), dir.slice(2)) : dir;
+};
+
+/** Called by the extension entry with the hosting agent's `getAgentDir`. */
+export function setAgentDirResolver(resolve: () => string): void {
+  getAgentDir = resolve;
+}
 
 /** Project config directory name per host. */
 const CONFIG_DIR: Record<HostKind, string> = { pi: ".pi", omp: ".omp" };

@@ -58,7 +58,6 @@ import {
   reindexWiki,
   searchRegistry,
 } from "../extensions/llm-wiki/lib/wiki-service.js";
-import { resolveLaneModel } from "./model-lane.js";
 
 function projectionOutcome(
   projection: ProjectionResult,
@@ -714,6 +713,8 @@ export async function ingestOperation(
   const runSynthesis = deps.runSynthesis ?? runIngestSynthesis;
   const embedder = deps.embedder === undefined ? resolveEmbedder(config) : deps.embedder;
   const override = input.model ? parseModelRef(input.model) : undefined;
+  // Lazy: model-lane pulls in pi-ai (~1.6 s), which would otherwise delay the MCP handshake.
+  const { resolveLaneModel } = await import("./model-lane.js");
   const res = await resolveLaneModel(config, undefined, override);
   if (!res.ok) {
     // Mirror pi's background=false output: hand the extracted content to the
