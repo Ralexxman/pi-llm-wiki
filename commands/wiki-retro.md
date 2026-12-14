@@ -15,7 +15,7 @@ Captures what you learned as a single markdown file so that layered recall surfa
 
 $ARGUMENTS
 
-Read the LLM Wiki skill at `.pi/skills/llm-wiki/SKILL.md` first to understand the wiki conventions.
+Load the `llm-wiki` skill first (via your skill tool, or read `skills/llm-wiki/SKILL.md` in the installed pi-llm-wiki package) to understand the wiki conventions.
 
 ## Steps
 
